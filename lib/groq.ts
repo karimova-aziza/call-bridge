@@ -7,9 +7,9 @@ function key() {
 }
 
 /** Speech to text. Whisper handles ~50 languages including Russian well. */
-export async function transcribe(audio: Blob, language?: string) {
+export async function transcribe(audio: Blob, language?: string, filename = "clip.webm") {
   const form = new FormData();
-  form.append("file", audio, "clip.webm");
+  form.append("file", audio, filename);
   form.append("model", "whisper-large-v3");
   form.append("response_format", "json");
   // Telling Whisper the language up front is much more accurate than letting

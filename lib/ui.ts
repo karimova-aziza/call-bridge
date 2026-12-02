@@ -2,6 +2,8 @@ import type { LangCode } from "./langs";
 
 type Strings = {
   appName: string;
+  conversationMode: string;
+  liveMode: string;
   tagline: string;
   sub: string;
   newCall: string;
@@ -59,6 +61,8 @@ type Strings = {
 export const UI: Record<LangCode, Strings> = {
   en: {
     appName: "Call Bridge",
+    conversationMode: "Conversation",
+    liveMode: "Live Captions",
     tagline: "Everyone speaks their own language. Everyone understands.",
     sub: "No app. No account. Share a link or room code.",
     newCall: "Start a new call",
@@ -125,6 +129,8 @@ export const UI: Record<LangCode, Strings> = {
   },
   ru: {
     appName: "Call Bridge",
+    conversationMode: "Разговор",
+    liveMode: "Субтитры в прямом эфире",
     tagline: "Каждый говорит на своём языке. Все понимают друг друга.",
     sub: "Без приложений и регистрации. Поделитесь ссылкой или кодом комнаты.",
     newCall: "Новый разговор",
@@ -191,6 +197,8 @@ export const UI: Record<LangCode, Strings> = {
   },
   uz: {
     appName: "Call Bridge",
+    conversationMode: "Suhbat",
+    liveMode: "Jonli subtitrlar",
     tagline: "Har kim o\u02bbz tilida gapiradi. Hamma bir-birini tushunadi.",
     sub: "Ilova va roʻyxatdan oʻtish shart emas. Havola yoki xona kodini ulashing.",
     newCall: "Yangi suhbat",

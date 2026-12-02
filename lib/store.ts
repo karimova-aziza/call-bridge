@@ -148,3 +148,11 @@ export async function getPrep(code: string, lang: LangCode, topic: string): Prom
 }
 
 export const storeIsPersistent = hasRedis;
+
+export async function publishCaption(session: string, caption: import("./captions").Caption) {
+  await rpush(`captions:${session}`, caption);
+}
+
+export async function getRecentCaptions(session: string) {
+  return lrange<import("./captions").Caption>(`captions:${session}`, -3);
+}

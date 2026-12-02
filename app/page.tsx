@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGS, LANG_CODES, type LangCode } from "@/lib/langs";
 import { UI } from "@/lib/ui";
@@ -45,6 +46,13 @@ function Home() {
         <h1 className="home-tagline">{t.tagline}</h1>
         <p className="home-sub">{t.sub}</p>
       </section>
+
+      {!invitedCode && (
+        <nav className="topic-chips" aria-label="Call Bridge">
+          <span className="topic-chip topic-chip--on" aria-current="page">{t.conversationMode}</span>
+          <Link className="topic-chip" href="/live">{t.liveMode}</Link>
+        </nav>
+      )}
 
       <div className="card">
         <div className="card-title">{invitedCode ? t.joinInvitation : t.newCall}</div>
