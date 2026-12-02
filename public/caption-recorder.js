@@ -1,9 +1,17 @@
 /* Capture independent PCM/WAV clips on the audio thread, without tab timers. */
+const pauseSamples = Math.round(sampleRate * 0.35);
+const minimumClipSamples = Math.round(sampleRate * 0.9);
+const leadingAudioSamples = Math.round(sampleRate * 0.2);
+const maximumClipSamples = Math.round(sampleRate * 4);
+const quietPower = 0.006 ** 2;
+
 class CaptionRecorder extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.samples = new Int16Array(Math.round(sampleRate * 3));
+    this.samples = new Int16Array(maximumClipSamples);
     this.length = 0;
+    this.hasSpeech = false;
+    this.quietSamples = 0;
     this.stopped = false;
     this.port.onmessage = ({ data }) => {
       if (data !== "stop") return;
@@ -13,8 +21,14 @@ class CaptionRecorder extends AudioWorkletProcessor {
     };
   }
 
+  keepLeadingAudio() {
+    const keep = Math.min(this.length, leadingAudioSamples);
+    this.samples.copyWithin(0, this.length - keep, this.length);
+    this.length = keep;
+  }
+
   publish() {
-    if (!this.length) return;
+    if (!this.hasSpeech) return;
     const bytes = this.length * 2;
     const wav = new ArrayBuffer(44 + bytes);
     const header = new DataView(wav);
@@ -35,6 +49,8 @@ class CaptionRecorder extends AudioWorkletProcessor {
       header.setInt16(44 + i * 2, this.samples[i], true);
     }
     this.length = 0;
+    this.hasSpeech = false;
+    this.quietSamples = 0;
     this.port.postMessage(wav, [wav]);
   }
 
@@ -42,9 +58,24 @@ class CaptionRecorder extends AudioWorkletProcessor {
     if (this.stopped) return false;
     const mono = inputs[0]?.[0];
     if (!mono) return true;
+    let power = 0;
+    for (const value of mono) power += value * value;
+    const quiet = power < quietPower * mono.length;
+
+    if (!quiet && !this.hasSpeech) this.keepLeadingAudio();
     for (const value of mono) {
+      this.hasSpeech ||= !quiet;
       this.samples[this.length++] = Math.round(Math.max(-1, Math.min(1, value)) * 32767);
-      if (this.length === this.samples.length) this.publish();
+
+      if (this.length === maximumClipSamples) {
+        if (this.hasSpeech) this.publish();
+        else this.keepLeadingAudio();
+      }
+    }
+
+    if (this.hasSpeech) {
+      this.quietSamples = quiet ? this.quietSamples + mono.length : 0;
+      if (this.length >= minimumClipSamples && this.quietSamples >= pauseSamples) this.publish();
     }
     // Output buffers stay silent. The microphone is never played back.
     return true;
