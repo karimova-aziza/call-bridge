@@ -817,3 +817,69 @@ input, select { font: inherit; }
 .upload-status {
   overflow-wrap: anywhere;
 }
+
+.caption-share {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.caption-share a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #badbca;
+  max-width: 100%;
+}
+
+.caption-share img {
+  width: clamp(100px, 13vw, 168px);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.caption-audience {
+  padding: clamp(16px, 5vw, 44px);
+}
+
+.caption-audience > * {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.caption-audience h1 {
+  font-size: clamp(22px, 5vw, 34px);
+}
+
+.caption-language-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px 24px;
+}
+
+.caption-language-picker button {
+  min-height: 44px;
+  border: 1px solid #badbca;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+}
+
+.caption-language-picker button[aria-pressed="true"] {
+  background: #badbca;
+  color: #101413;
+}
+
+.caption-audience-feed p {
+  margin-bottom: 0.8em;
+  overflow-wrap: anywhere;
+  font-size: clamp(24px, 6vw, 42px);
+  line-height: 1.4;
+}
+
+.caption-audience-feed p:not(:last-child) {
+  color: #c4cfca;
+}

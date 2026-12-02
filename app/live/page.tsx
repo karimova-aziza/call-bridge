@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { captionContextCount } from "@/lib/captions";
+import { captionAudiencePath, captionContextCount } from "@/lib/captions";
 import { useEffect, useRef, useState } from "react";
 
 type Session = { id: string; key: string };
@@ -196,6 +196,7 @@ export default function LiveCaptions() {
         ) : (
           <>
             <a href={displayPath} target="_blank" rel="noopener noreferrer">Open projector display ↗</a>
+            <a href={captionAudiencePath(session.id)} target="_blank" rel="noopener noreferrer">Open phone captions ↗</a>
             <button type="button" className="topic-chip" onClick={async () => {
               try {
                 await navigator.clipboard.writeText(new URL(displayPath, window.location.origin).href);
