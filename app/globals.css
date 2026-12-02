@@ -105,6 +105,14 @@ input, select { font: inherit; }
   letter-spacing: -0.035em;
 }
 
+.home-brand-mark {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.64em;
+  vertical-align: 0.01em;
+  color: var(--line-strong);
+}
+
 .entry-modes {
   display: flex;
   flex-wrap: wrap;

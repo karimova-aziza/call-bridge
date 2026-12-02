@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Wordmark } from "../components/wordmark";
 import { captionAudiencePath, captionContextCount } from "@/lib/captions";
 import { useEffect, useRef, useState } from "react";
 
@@ -188,7 +189,7 @@ export default function LiveCaptions() {
   return (
     <main className="entry">
       <header className="entry-header">
-        <div className="home-brand">Call Bridge</div>
+        <Wordmark />
         <nav className="entry-modes" aria-label="Call Bridge">
           <Link className="entry-mode" href="/">Conversation</Link>
           <span className="entry-mode" aria-current="page">Live Captions</span>

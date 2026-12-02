@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
+import { Wordmark } from "./components/wordmark";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGS, LANG_CODES, type LangCode } from "@/lib/langs";
 import { UI } from "@/lib/ui";
@@ -41,7 +42,7 @@ function Home() {
   return (
     <main className={`entry${invitedCode ? " entry--invite" : ""}`} lang={lang}>
       <header className="entry-header">
-        <div className="home-brand">{t.appName}</div>
+        <Wordmark />
         {!invitedCode && (
           <nav className="entry-modes" aria-label={t.appName}>
             <span className="entry-mode" aria-current="page">{t.conversationMode}</span>
