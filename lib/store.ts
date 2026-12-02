@@ -108,11 +108,6 @@ export async function getSpeaking(code: string): Promise<string | null> {
   return (memory.get(key) as string) ?? null;
 }
 
-/*
- * Call topic + the generated pre-call prep. The prep is cached per room and per
- * language, so a second person opening the same room never triggers a second
- * model call.
- */
 export type Prep = { title: string; terms: Term[] };
 
 async function setValue(key: string, value: string) {
@@ -138,12 +133,12 @@ export async function getTopic(code: string): Promise<string | null> {
   return v === null || v === undefined ? null : String(v);
 }
 
-export async function setPrep(code: string, lang: LangCode, prep: Prep) {
-  await setValue(`room:${code}:prep:${lang}`, JSON.stringify(prep));
+export async function setPrep(code: string, lang: LangCode, topic: string, prep: Prep) {
+  await setValue(`room:${code}:prep:v2:${lang}:${topic}`, JSON.stringify(prep));
 }
 
-export async function getPrep(code: string, lang: LangCode): Promise<Prep | null> {
-  const v = await getValue(`room:${code}:prep:${lang}`);
+export async function getPrep(code: string, lang: LangCode, topic: string): Promise<Prep | null> {
+  const v = await getValue(`room:${code}:prep:v2:${lang}:${topic}`);
   if (!v) return null;
   try {
     return (typeof v === "string" ? JSON.parse(v) : v) as Prep;

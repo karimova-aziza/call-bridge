@@ -6,9 +6,6 @@ import { isLang } from "@/lib/langs";
 
 export const maxDuration = 60;
 
-/* The language the institution speaks. Prep is for people who do not. */
-const CALL_LANG = "en";
-
 function parsePrep(raw: string): Prep | null {
   try {
     const p = JSON.parse(raw);
@@ -37,19 +34,18 @@ export async function POST(req: Request) {
   try {
     const { code, lang } = await req.json();
     if (!code || !isLang(lang)) return NextResponse.json({ prep: null });
-    if (lang === CALL_LANG) return NextResponse.json({ prep: null });
 
     const room = String(code).toUpperCase();
     const topic = await getTopic(room);
     if (!topic) return NextResponse.json({ prep: null });
 
-    const cached = await getPrep(room, lang);
+    const cached = await getPrep(room, lang, topic);
     if (cached) return NextResponse.json({ prep: cached });
 
     const prep = parsePrep(await chat(prepPrompt(topic, lang), { json: true }));
     if (!prep) return NextResponse.json({ prep: null });
 
-    await setPrep(room, lang, prep);
+    await setPrep(room, lang, topic, prep);
     return NextResponse.json({ prep });
   } catch (err) {
     console.error(err);

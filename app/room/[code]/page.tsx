@@ -157,6 +157,7 @@ function Room() {
   const [recap, setRecap] = useState("");
   const [ending, setEnding] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [inviteStatus, setInviteStatus] = useState<"copied" | "showLink" | null>(null);
   const [prep, setPrep] = useState<Prep | null>(null);
   const [prepOpen, setPrepOpen] = useState(true);
 
@@ -229,7 +230,6 @@ function Room() {
 
         if (
           data.hasTopic &&
-          lang !== "en" &&
           !prepLoaded.current &&
           prepTries.current < 3 &&
           Date.now() - prepLastTry.current > 6000
@@ -330,6 +330,17 @@ function Room() {
     }
   }, [broadcastSpeaking]);
 
+  const invitePath = `/?code=${encodeURIComponent(code)}`;
+
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(invitePath, window.location.origin).href);
+      setInviteStatus("copied");
+    } catch {
+      setInviteStatus("showLink");
+    }
+  };
+
   const finish = async () => {
     setEnding(true);
     try {
@@ -358,6 +369,19 @@ function Room() {
         <div>
           <div className="room-code-label">{t.codeLabel}</div>
           <strong className="room-code">{code}</strong>
+          <button type="button" className="topic-chip invite-button" onClick={copyInvite}>
+            {t.copyInvite}
+          </button>
+          {inviteStatus === "copied" && <span role="status">{t.inviteCopied}</span>}
+          {inviteStatus === "showLink" && (
+            <input
+              className="field-input"
+              aria-label={t.inviteLink}
+              value={new URL(invitePath, window.location.origin).href}
+              readOnly
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          )}
         </div>
         <div className="who">
           {people.map((p) => (

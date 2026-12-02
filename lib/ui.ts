@@ -38,10 +38,11 @@ type Strings = {
   backToCall: string;
   topicLabel: string;
   topicPlaceholder: string;
-  topic1: string;
-  topic2: string;
-  topic3: string;
-  topic4: string;
+  topics: readonly string[];
+  joinInvitation: string;
+  copyInvite: string;
+  inviteCopied: string;
+  inviteLink: string;
   prepLabel: string;
   prepNote: string;
   listen: string;
@@ -51,7 +52,7 @@ export const UI: Record<LangCode, Strings> = {
   en: {
     appName: "Call Bridge",
     tagline: "Everyone speaks their own language. Everyone understands.",
-    sub: "No app. No account. Just share the code.",
+    sub: "No app. No account. Share a link or room code.",
     newCall: "Start a new call",
     haveCode: "Or join with a code",
     yourName: "Your name",
@@ -85,19 +86,31 @@ export const UI: Record<LangCode, Strings> = {
     reviewAgain: "Review again",
     backToCall: "Back to the call",
     topicLabel: "What is the call about? (optional)",
-    topicPlaceholder: "e.g. financial aid",
-    topic1: "Financial aid",
-    topic2: "Course registration",
-    topic3: "Academic standing",
-    topic4: "Graduation requirements",
+    topicPlaceholder: "e.g. weekend plans, or type your own topic",
+    topics: [
+      "Getting to know each other",
+      "Weekend plans",
+      "Travel",
+      "Work",
+      "Family catch-up",
+      "University advising",
+      "Financial aid",
+      "Course registration",
+      "Academic standing",
+      "Graduation requirements",
+    ],
+    joinInvitation: "Join an invited call",
+    copyInvite: "Copy invite link",
+    inviteCopied: "Invite link copied",
+    inviteLink: "Invite link",
     prepLabel: "Before the call",
-    prepNote: "A general guide. Your advisor may use these words a little differently.",
+    prepNote: "Suggested vocabulary for this topic. The conversation may use different words.",
     listen: "Listen",
   },
   ru: {
     appName: "Call Bridge",
     tagline: "Каждый говорит на своём языке. Все понимают друг друга.",
-    sub: "Без приложений и регистрации. Просто отправьте код.",
+    sub: "Без приложений и регистрации. Поделитесь ссылкой или кодом комнаты.",
     newCall: "Новый разговор",
     haveCode: "Или войдите по коду",
     yourName: "Ваше имя",
@@ -131,19 +144,31 @@ export const UI: Record<LangCode, Strings> = {
     reviewAgain: "Повторить",
     backToCall: "Вернуться к разговору",
     topicLabel: "О чём будет разговор? (по желанию)",
-    topicPlaceholder: "например, финансовая помощь",
-    topic1: "Финансовая помощь",
-    topic2: "Регистрация на курсы",
-    topic3: "Академическая успеваемость",
-    topic4: "Требования к выпуску",
+    topicPlaceholder: "Например, планы на выходные. Можно ввести свою тему",
+    topics: [
+      "Знакомство",
+      "Планы на выходные",
+      "Путешествия",
+      "Работа",
+      "Семейный разговор",
+      "Учебная консультация",
+      "Финансовая помощь",
+      "Регистрация на курсы",
+      "Академическая успеваемость",
+      "Требования к выпуску",
+    ],
+    joinInvitation: "Присоединиться по приглашению",
+    copyInvite: "Копировать ссылку",
+    inviteCopied: "Ссылка скопирована",
+    inviteLink: "Ссылка-приглашение",
     prepLabel: "Перед разговором",
-    prepNote: "Общая подсказка. Преподаватель может использовать эти слова немного иначе.",
+    prepNote: "Подборка слов по теме. В разговоре могут встретиться другие слова.",
     listen: "Слушать",
   },
   uz: {
     appName: "Call Bridge",
     tagline: "Har kim o\u02bbz tilida gapiradi. Hamma bir-birini tushunadi.",
-    sub: "Ilova ham, ro\u02bbyxatdan o\u02bbtish ham shart emas. Shunchaki kodni yuboring.",
+    sub: "Ilova va roʻyxatdan oʻtish shart emas. Havola yoki xona kodini ulashing.",
     newCall: "Yangi suhbat",
     haveCode: "Yoki kod bilan qo\u02bbshiling",
     yourName: "Ismingiz",
@@ -177,13 +202,25 @@ export const UI: Record<LangCode, Strings> = {
     reviewAgain: "Qayta ko\u02bbrib chiqish",
     backToCall: "Suhbatga qaytish",
     topicLabel: "Suhbat nima haqida? (ixtiyoriy)",
-    topicPlaceholder: "masalan, moliyaviy yordam",
-    topic1: "Moliyaviy yordam",
-    topic2: "Kurslarga yozilish",
-    topic3: "Akademik holat",
-    topic4: "Bitirish talablari",
+    topicPlaceholder: "Masalan, dam olish kunlari rejalari yoki oʻz mavzuingiz",
+    topics: [
+      "Tanishuv",
+      "Dam olish kunlari rejalari",
+      "Sayohat",
+      "Ish",
+      "Oilaviy suhbat",
+      "Oʻqish boʻyicha maslahat",
+      "Moliyaviy yordam",
+      "Kurslarga yozilish",
+      "Akademik holat",
+      "Bitirish talablari",
+    ],
+    joinInvitation: "Taklif orqali qoʻshilish",
+    copyInvite: "Taklif havolasini nusxalash",
+    inviteCopied: "Taklif havolasi nusxalandi",
+    inviteLink: "Taklif havolasi",
     prepLabel: "Suhbatdan oldin",
-    prepNote: "Umumiy qo\u02bbllanma. Maslahatchi bu so\u02bblarni biroz boshqacha ishlatishi mumkin.",
+    prepNote: "Mavzuga oid soʻzlar. Suhbatda boshqa soʻzlar ham ishlatilishi mumkin.",
     listen: "Tinglash",
   },
 };

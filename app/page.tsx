@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LANGS, LANG_CODES, type LangCode } from "@/lib/langs";
 import { UI } from "@/lib/ui";
 
@@ -14,15 +14,18 @@ function makeCode() {
   ).join("");
 }
 
-export default function Home() {
+function Home() {
   const router = useRouter();
   const [lang, setLang] = useState<LangCode>("en");
   const [name, setName] = useState("");
-  const [code, setCode] = useState("");
+  const search = useSearchParams();
+  const candidate = search.get("code")?.trim().toUpperCase() ?? "";
+  const invitedCode = /^[A-Z0-9]{4}$/.test(candidate) ? candidate : "";
+  const [enteredCode, setCode] = useState<string | null>(null);
+  const code = enteredCode ?? invitedCode;
   const [topic, setTopic] = useState("");
 
   const t = UI[lang];
-  const picks = [t.topic1, t.topic2, t.topic3, t.topic4];
 
   // Only the person who STARTS a call sets its topic. Joiners just enter a code.
   const go = (roomCode: string, withTopic = false) => {
@@ -43,7 +46,7 @@ export default function Home() {
       </section>
 
       <div className="card">
-        <div className="card-title">{t.newCall}</div>
+        <div className="card-title">{invitedCode ? t.joinInvitation : t.newCall}</div>
         <div className="field-group">
           <div className="field-wrap">
             <label className="field-label" htmlFor="lang">
@@ -76,43 +79,47 @@ export default function Home() {
             />
           </div>
 
-          <div className="field-wrap">
-            <label className="field-label" htmlFor="topic">
-              {t.topicLabel}
-            </label>
-            <input
-              id="topic"
-              className="field-input"
-              value={topic}
-              maxLength={80}
-              placeholder={t.topicPlaceholder}
-              onChange={(e) => setTopic(e.target.value)}
-            />
-            <div className="topic-chips">
-              {picks.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={`topic-chip${topic === p ? " topic-chip--on" : ""}`}
-                  onClick={() => setTopic(topic === p ? "" : p)}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
+          {!invitedCode && (
+            <>
+              <div className="field-wrap">
+                <label className="field-label" htmlFor="topic">
+                  {t.topicLabel}
+                </label>
+                <input
+                  id="topic"
+                  className="field-input"
+                  value={topic}
+                  maxLength={80}
+                  placeholder={t.topicPlaceholder}
+                  onChange={(e) => setTopic(e.target.value)}
+                />
+                <div className="topic-chips">
+                  {t.topics.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={`topic-chip${topic === p ? " topic-chip--on" : ""}`}
+                      onClick={() => setTopic(topic === p ? "" : p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          <button
-            className="btn-primary"
-            disabled={!name.trim()}
-            onClick={() => go(makeCode(), true)}
-          >
-            {t.start}
-          </button>
+              <button
+                className="btn-primary"
+                disabled={!name.trim()}
+                onClick={() => go(makeCode(), true)}
+              >
+                {t.start}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="divider-row">{t.haveCode}</div>
+      {!invitedCode && <div className="divider-row">{t.haveCode}</div>}
 
       <div className="card">
         <div className="code-row">
@@ -129,7 +136,7 @@ export default function Home() {
           />
           <button
             className="btn-join"
-            disabled={!name.trim() || code.trim().length < 4}
+            disabled={!name.trim() || !/^[A-Z0-9]{4}$/.test(code.trim())}
             onClick={() => go(code.trim())}
           >
             {t.join}
@@ -137,5 +144,13 @@ export default function Home() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <Home />
+    </Suspense>
   );
 }
