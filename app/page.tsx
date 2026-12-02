@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Wordmark } from "./components/wordmark";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGS, LANG_CODES, type LangCode } from "@/lib/langs";
@@ -55,6 +56,10 @@ function Home() {
         <section className="home-hero">
           <h1 className="home-tagline">{t.tagline}</h1>
           <p className="home-sub">{t.sub}</p>
+          {!invitedCode && (
+            <Image className="home-illustration" src="/conversation-illustration.webp"
+              width={420} height={164} alt="" unoptimized />
+          )}
         </section>
 
         <div className="entry-actions">

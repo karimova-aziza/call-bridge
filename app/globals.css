@@ -159,6 +159,13 @@ input, select { font: inherit; }
   color: var(--ink-soft);
 }
 
+.home-illustration {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  margin-top: 16px;
+}
+
 @media (min-width: 860px) {
   .entry-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
@@ -166,6 +173,11 @@ input, select { font: inherit; }
   }
 
   .home-hero { padding-block-start: 18px; }
+
+  .home-illustration {
+    width: min(100%, 380px);
+    margin-top: 24px;
+  }
 }
 
 .entry--invite { max-width: 560px; }
