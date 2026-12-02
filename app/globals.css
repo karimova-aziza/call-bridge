@@ -813,3 +813,7 @@ input, select { font: inherit; }
 .caption-columns p:not(:last-child) {
   color: #c4cfca;
 }
+
+.upload-status {
+  overflow-wrap: anywhere;
+}

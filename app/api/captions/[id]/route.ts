@@ -38,7 +38,7 @@ export async function POST(request: Request, { params }: Context) {
       throw new Error("Missing translated captions.");
     }
     await publishCaption(id, { id: randomUUID(), uz: result.uz.trim(), ru: result.ru.trim() });
-    return new Response(null, { status: 204 });
+    return NextResponse.json({ published: true });
   } catch {
     return NextResponse.json({ error: "Could not translate this audio segment." }, { status: 502 });
   }

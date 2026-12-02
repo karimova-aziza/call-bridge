@@ -13,6 +13,11 @@ export default function LiveCaptions() {
   const [pending, setPending] = useState(0);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [upload, setUpload] = useState<{
+    file: File;
+    phase: "processing" | "published" | "empty" | "failed" | "invalid";
+    message?: string;
+  } | null>(null);
   const stop = useRef<(() => void) | null>(null);
   const mounted = useRef(false);
   const queue = useRef(Promise.resolve());
@@ -37,10 +42,10 @@ export default function LiveCaptions() {
     }
   };
 
-  const send = (file: Blob, name: string) => {
+  const send = (file: Blob, name: string, reportError: (message: string) => void = setError, reportResult?: (published: boolean) => void) => {
     if (!mounted.current || !session || !file.size) return;
     if (queued.current >= 3) {
-      setError("Translation fell behind. An audio segment was skipped.");
+      reportError("Translation fell behind. The audio could not be queued.");
       return;
     }
     queued.current += 1;
@@ -57,15 +62,32 @@ export default function LiveCaptions() {
         });
         if (!response.ok) {
           const result = await response.json().catch(() => null);
-          setError(result?.error ?? "Could not publish captions.");
+          reportError(response.status === 413 ? "Choose an audio clip under 4 MB." :
+            result?.error ?? "Could not publish captions.");
+          return;
         }
+        reportResult?.(response.status !== 204);
       } catch {
-        setError("Could not reach the caption server.");
+        reportError("Could not reach the caption server. Try again.");
       } finally {
         queued.current -= 1;
         setPending(queued.current);
       }
     });
+  };
+
+  const uploadAudio = (file: File) => {
+    if (!file.size || file.size > 4_000_000) {
+      setUpload({ file, phase: "invalid", message: file.size ?
+        "This file is too large. Choose an audio clip under 4 MB." :
+        "This file is empty. Choose another audio clip." });
+      return;
+    }
+    setUpload({ file, phase: "processing" });
+    send(file, file.name,
+      (message) => setUpload({ file, phase: "failed", message }),
+      (published) => setUpload({ file, phase: published ? "published" : "empty" }),
+    );
   };
 
   const start = async () => {
@@ -154,20 +176,34 @@ export default function LiveCaptions() {
               }
             }}>{copied ? "Link copied" : "Copy projector link"}</button>
             <p>Audio is sent to Groq for transcription and translation. Anyone with the display link can read the captions.</p>
-            <button type="button" className="btn-primary" disabled={starting} onClick={recording ? () => stop.current?.() : start}>
+            <button type="button" className="btn-primary" disabled={starting || upload?.phase === "processing"} onClick={recording ? () => stop.current?.() : start}>
               {recording ? "Stop microphone" : starting ? "Starting microphone…" : "Start microphone"}
             </button>
             <label>
-              Test with an English audio clip under 4 MB
-              <input type="file" accept="audio/*,.webm,.mp4" disabled={recording || starting} onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                if (!file) return;
-                setError("");
-                if (file.size > 4_000_000) setError("Choose an audio clip under 4 MB.");
-                else send(file, file.name);
-              }} />
+              Choose an English audio clip under 4 MB to upload automatically
+              <input type="file" accept="audio/*,.webm,.mp4"
+                disabled={recording || starting || upload?.phase === "processing"}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) uploadAudio(file);
+                }} />
             </label>
+            {upload && (
+              <div role="status" className="upload-status">
+                <strong>{upload.file.name}</strong>
+                <p>{upload.message ?? {
+                  processing: "Uploading and processing audio…",
+                  published: "Captions published. Check the projector display.",
+                  empty: "No speech was detected in this clip.",
+                  failed: "The upload failed.",
+                  invalid: "Choose another audio clip.",
+                }[upload.phase]}</p>
+              </div>
+            )}
+            {upload?.phase === "failed" && (
+              <button type="button" className="topic-chip" disabled={recording || starting}
+                onClick={() => uploadAudio(upload.file)}>Retry upload</button>
+            )}
             <p role="status">{recording ? "Microphone on" : "Microphone off"}{pending > 0 && ` · Processing ${pending}`}</p>
           </>
         )}
