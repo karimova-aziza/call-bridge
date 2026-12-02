@@ -111,6 +111,7 @@ function Home() {
                           key={p}
                           type="button"
                           className={`topic-chip${topic === p ? " topic-chip--on" : ""}`}
+                          aria-pressed={topic === p}
                           onClick={() => setTopic(topic === p ? "" : p)}
                         >
                           {p}
