@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { captionContextCount } from "@/lib/captions";
 import { useEffect, useRef, useState } from "react";
 
 type Session = { id: string; key: string };
@@ -22,6 +23,7 @@ export default function LiveCaptions() {
   const mounted = useRef(false);
   const queue = useRef(Promise.resolve());
   const queued = useRef(0);
+  const recentTranscripts = useRef<string[]>([]);
 
   useEffect(() => {
     mounted.current = true;
@@ -36,6 +38,7 @@ export default function LiveCaptions() {
       const key = crypto.randomUUID();
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
       const id = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      recentTranscripts.current = [];
       setSession({ id, key });
     } catch {
       setError("Open Call Bridge over HTTPS to create a caption session.");
@@ -54,6 +57,9 @@ export default function LiveCaptions() {
       try {
         const form = new FormData();
         form.append("audio", file, name);
+        for (const transcript of recentTranscripts.current) {
+          form.append("context", transcript);
+        }
         const response = await fetch(`/api/captions/${session.id}`, {
           method: "POST",
           headers: { "x-presenter-key": session.key },
@@ -66,7 +72,15 @@ export default function LiveCaptions() {
             result?.error ?? "Could not publish captions.");
           return;
         }
-        reportResult?.(response.status !== 204);
+        if (response.status === 204) {
+          reportResult?.(false);
+          return;
+        }
+        const { transcript } = await response.json();
+        if (typeof transcript === "string" && transcript) {
+          recentTranscripts.current = [...recentTranscripts.current, transcript].slice(-captionContextCount);
+        }
+        reportResult?.(true);
       } catch {
         reportError("Could not reach the caption server. Try again.");
       } finally {
