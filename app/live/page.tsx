@@ -186,59 +186,71 @@ export default function LiveCaptions() {
 
   const displayPath = session ? `/live/display/${session.id}` : "";
   return (
-    <main className="home">
-      <Link href="/">← Conversation</Link>
-      <h1>Live Captions</h1>
-      <p>English audio → Uzbek and Russian captions</p>
-      <section className="card live-controls">
-        {!session ? (
-          <button type="button" className="btn-primary" onClick={create}>Create caption session</button>
-        ) : (
-          <>
-            <a href={displayPath} target="_blank" rel="noopener noreferrer">Open projector display ↗</a>
-            <a href={captionAudiencePath(session.id)} target="_blank" rel="noopener noreferrer">Open phone captions ↗</a>
-            <button type="button" className="topic-chip" onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(new URL(displayPath, window.location.origin).href);
-                setCopied(true);
-              } catch {
-                setError("Open the projector display and copy its address from the browser.");
-              }
-            }}>{copied ? "Link copied" : "Copy projector link"}</button>
-            <p>Audio is sent to Groq for transcription and translation. Anyone with the display link can read the captions.</p>
-            <button type="button" className="btn-primary" disabled={starting || stopping || upload?.phase === "processing"} onClick={recording ? () => stop.current?.() : start}>
-              {stopping ? "Stopping microphone…" : recording ? "Stop microphone" : starting ? "Starting microphone…" : "Start microphone"}
-            </button>
-            <label>
-              Choose an English audio clip under 4 MB to upload automatically
-              <input type="file" accept="audio/*,.webm,.mp4"
-                disabled={recording || starting || upload?.phase === "processing"}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) uploadAudio(file);
-                }} />
-            </label>
-            {upload && (
-              <div role="status" className="upload-status">
-                <strong>{upload.file.name}</strong>
-                <p>{upload.message ?? {
-                  processing: "Uploading and processing audio…",
-                  published: "Captions published. Check the projector display.",
-                  empty: "No speech was detected in this clip.",
-                  failed: "The upload failed.",
-                  invalid: "Choose another audio clip.",
-                }[upload.phase]}</p>
+    <main className="entry">
+      <header className="entry-header">
+        <div className="home-brand">Call Bridge</div>
+        <nav className="entry-modes" aria-label="Call Bridge">
+          <Link className="entry-mode" href="/">Conversation</Link>
+          <span className="entry-mode" aria-current="page">Live Captions</span>
+        </nav>
+      </header>
+      <div className="entry-layout">
+        <section className="home-hero">
+          <h1 className="home-tagline">Live Captions</h1>
+          <p className="home-sub">English audio → Uzbek and Russian captions</p>
+        </section>
+        <section className="card live-controls">
+          {!session ? (
+            <button type="button" className="btn-primary" onClick={create}>Create caption session</button>
+          ) : (
+            <>
+              <div className="live-display-links">
+                <a href={displayPath} target="_blank" rel="noopener noreferrer">Open projector display ↗</a>
+                <a href={captionAudiencePath(session.id)} target="_blank" rel="noopener noreferrer">Open phone captions ↗</a>
+                <button type="button" className="topic-chip" onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(new URL(displayPath, window.location.origin).href);
+                    setCopied(true);
+                  } catch {
+                    setError("Open the projector display and copy its address from the browser.");
+                  }
+                }}>{copied ? "Link copied" : "Copy projector link"}</button>
               </div>
-            )}
-            {upload?.phase === "failed" && (
-              <button type="button" className="topic-chip" disabled={recording || starting}
-                onClick={() => uploadAudio(upload.file)}>Retry upload</button>
-            )}
-            <p role="status">{recording ? "Microphone on · Captions update as you speak" : "Microphone off"}{pending > 0 && ` · Processing ${pending}`}</p>
-          </>
-        )}
-        {error && <p role="alert">{error}</p>}
-      </section>
+              <p>Audio is sent to Groq for transcription and translation. Anyone with the display link can read the captions.</p>
+              <button type="button" className="btn-primary" disabled={starting || stopping || upload?.phase === "processing"} onClick={recording ? () => stop.current?.() : start}>
+                {stopping ? "Stopping microphone…" : recording ? "Stop microphone" : starting ? "Starting microphone…" : "Start microphone"}
+              </button>
+              <label>
+                Choose an English audio clip under 4 MB to upload automatically
+                <input type="file" accept="audio/*,.webm,.mp4"
+                  disabled={recording || starting || upload?.phase === "processing"}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) uploadAudio(file);
+                  }} />
+              </label>
+              {upload && (
+                <div role="status" className="upload-status">
+                  <strong>{upload.file.name}</strong>
+                  <p>{upload.message ?? {
+                    processing: "Uploading and processing audio…",
+                    published: "Captions published. Check the projector display.",
+                    empty: "No speech was detected in this clip.",
+                    failed: "The upload failed.",
+                    invalid: "Choose another audio clip.",
+                  }[upload.phase]}</p>
+                </div>
+              )}
+              {upload?.phase === "failed" && (
+                <button type="button" className="topic-chip" disabled={recording || starting}
+                  onClick={() => uploadAudio(upload.file)}>Retry upload</button>
+              )}
+              <p role="status">{recording ? "Microphone on · Captions update as you speak" : "Microphone off"}{pending > 0 && ` · Processing ${pending}`}</p>
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </section>
+      </div>
     </main>
   );
 }

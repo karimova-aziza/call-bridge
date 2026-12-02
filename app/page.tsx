@@ -39,120 +39,125 @@ function Home() {
   };
 
   return (
-    <main className="home">
-      <div className="home-brand">{t.appName}</div>
+    <main className={`entry${invitedCode ? " entry--invite" : ""}`} lang={lang}>
+      <header className="entry-header">
+        <div className="home-brand">{t.appName}</div>
+        {!invitedCode && (
+          <nav className="entry-modes" aria-label={t.appName}>
+            <span className="entry-mode" aria-current="page">{t.conversationMode}</span>
+            <Link className="entry-mode" href="/live">{t.liveMode}</Link>
+          </nav>
+        )}
+      </header>
 
-      <section className="home-hero">
-        <h1 className="home-tagline">{t.tagline}</h1>
-        <p className="home-sub">{t.sub}</p>
-      </section>
+      <div className="entry-layout">
+        <section className="home-hero">
+          <h1 className="home-tagline">{t.tagline}</h1>
+          <p className="home-sub">{t.sub}</p>
+        </section>
 
-      {!invitedCode && (
-        <nav className="topic-chips" aria-label="Call Bridge">
-          <span className="topic-chip topic-chip--on" aria-current="page">{t.conversationMode}</span>
-          <Link className="topic-chip" href="/live">{t.liveMode}</Link>
-        </nav>
-      )}
-
-      <div className="card">
-        <div className="card-title">{invitedCode ? t.joinInvitation : t.newCall}</div>
-        <div className="field-group">
-          <div className="field-wrap">
-            <label className="field-label" htmlFor="lang">
-              {t.yourLanguage}
-            </label>
-            <select
-              id="lang"
-              className="field-select"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as LangCode)}
-            >
-              {LANG_CODES.map((c) => (
-                <option key={c} value={c}>
-                  {LANGS[c].label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field-wrap">
-            <label className="field-label" htmlFor="name">
-              {t.yourName}
-            </label>
-            <input
-              id="name"
-              className="field-input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-            />
-          </div>
-
-          {!invitedCode && (
-            <>
+        <div className="entry-actions">
+          <div className="card">
+            <h2 className="card-title">{invitedCode ? t.joinInvitation : t.newCall}</h2>
+            <div className="field-group">
               <div className="field-wrap">
-                <label className="field-label" htmlFor="topic">
-                  {t.topicLabel}
+                <label className="field-label" htmlFor="lang">
+                  {t.yourLanguage}
                 </label>
-                <input
-                  id="topic"
-                  className="field-input"
-                  value={topic}
-                  maxLength={80}
-                  placeholder={t.topicPlaceholder}
-                  onChange={(e) => setTopic(e.target.value)}
-                />
-                <div className="topic-chips">
-                  {t.topics.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`topic-chip${topic === p ? " topic-chip--on" : ""}`}
-                      onClick={() => setTopic(topic === p ? "" : p)}
-                    >
-                      {p}
-                    </button>
+                <select
+                  id="lang"
+                  className="field-select"
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as LangCode)}
+                >
+                  {LANG_CODES.map((c) => (
+                    <option key={c} value={c}>
+                      {LANGS[c].label}
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
 
+              <div className="field-wrap">
+                <label className="field-label" htmlFor="name">
+                  {t.yourName}
+                </label>
+                <input
+                  id="name"
+                  className="field-input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                />
+              </div>
+
+              {!invitedCode && (
+                <>
+                  <div className="field-wrap">
+                    <label className="field-label" htmlFor="topic">
+                      {t.topicLabel}
+                    </label>
+                    <input
+                      id="topic"
+                      className="field-input"
+                      value={topic}
+                      maxLength={80}
+                      placeholder={t.topicPlaceholder}
+                      onChange={(e) => setTopic(e.target.value)}
+                    />
+                    <div className="topic-chips">
+                      {t.topics.map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          className={`topic-chip${topic === p ? " topic-chip--on" : ""}`}
+                          onClick={() => setTopic(topic === p ? "" : p)}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    className="btn-primary"
+                    disabled={!name.trim()}
+                    onClick={() => go(makeCode(), true)}
+                  >
+                    {t.start}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {!invitedCode && <div className="divider-row">{t.haveCode}</div>}
+
+          <div className="card">
+            <div className="code-row">
+              <input
+                className="code-input"
+                value={code}
+                maxLength={4}
+                placeholder={t.codePlaceholder}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label={t.codeLabel}
+              />
               <button
-                className="btn-primary"
-                disabled={!name.trim()}
-                onClick={() => go(makeCode(), true)}
+                className="btn-join"
+                disabled={!name.trim() || !/^[A-Z0-9]{4}$/.test(code.trim())}
+                onClick={() => go(code.trim())}
               >
-                {t.start}
+                {t.join}
               </button>
-            </>
-          )}
+            </div>
+          </div>
+          {!invitedCode && <SavedVocabulary key={lang} lang={lang} />}
         </div>
       </div>
-
-      {!invitedCode && <div className="divider-row">{t.haveCode}</div>}
-
-      <div className="card">
-        <div className="code-row">
-          <input
-            className="code-input"
-            value={code}
-            maxLength={4}
-            placeholder={t.codePlaceholder}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label={t.codeLabel}
-          />
-          <button
-            className="btn-join"
-            disabled={!name.trim() || !/^[A-Z0-9]{4}$/.test(code.trim())}
-            onClick={() => go(code.trim())}
-          >
-            {t.join}
-          </button>
-        </div>
-      </div>
-      {!invitedCode && <SavedVocabulary key={lang} lang={lang} />}
     </main>
   );
 }

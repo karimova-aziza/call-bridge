@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap");
-
 /* Uzbek oʻ / gʻ marks (U+02BB, U+02BC).
    IBM Plex gives these a 0.6em advance, which renders as a gap before the mark.
    These tiny subsets are Plex's own glyphs with the advance corrected; they only
@@ -16,7 +14,7 @@
 :root {
   --ink:        #1a2019;
   --ink-soft:   #5a6357;
-  --ink-faint:  #8e9489;
+  --ink-faint:  #687164;
   --field:      #eff0ea;
   --field-warm: #e8e9e2;
   --line:       #d4d8cf;
@@ -41,7 +39,7 @@
 html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--field);
+  background: radial-gradient(ellipse at 18% 0%, var(--paper-warm), transparent 60%), var(--field);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
@@ -52,66 +50,118 @@ body {
 button { font: inherit; cursor: pointer; border: none; background: none; }
 input, select { font: inherit; }
 
+:where(a, button, input, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* ════════════════════════════════════════════
    HOME / ENTRY SCREEN
 ════════════════════════════════════════════ */
 
-.home {
+.entry {
   min-height: 100dvh;
-  max-width: 460px;
-  margin: 0 auto;
-  padding: 0 20px 48px;
+  max-width: 1152px;
+  margin-inline: auto;
+  padding: 0 clamp(16px, 5vw, 56px) 48px;
+}
+
+.entry-header {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 24px;
+  row-gap: 12px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 .home-brand {
-  padding: 22px 0 0;
-  font-size: 12px;
+  font-family: var(--serif);
+  font-size: clamp(24px, 3vw, 32px);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
 }
 
-.home-hero {
-  padding: 18px 0 28px;
+.entry-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
 }
+
+.entry-mode {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.entry-mode:hover { background: var(--field-warm); }
+.entry-mode[aria-current="page"] { color: var(--ink); background: var(--paper); box-shadow: var(--sh-sm); }
+
+.entry-layout {
+  display: grid;
+  gap: clamp(24px, 6vw, 90px);
+  padding-top: clamp(24px, 6vw, 72px);
+}
+
+.entry-actions, .live-controls { min-width: 0; }
 
 .home-tagline {
+  max-width: 17ch;
   font-family: var(--serif);
-  font-size: clamp(25px, 6.8vw, 33px);
+  font-size: clamp(34px, 5.2vw, 68px);
   font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  max-width: 21ch;
+  line-height: 1.06;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
 }
 
 .home-sub {
-  margin-top: 10px;
-  font-size: 15px;
+  max-width: 38ch;
+  margin-top: 16px;
+  font-size: clamp(16px, 2vw, 19px);
   color: var(--ink-soft);
-  line-height: 1.5;
 }
+
+@media (min-width: 860px) {
+  .entry-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    align-items: start;
+  }
+
+  .home-hero { padding-block-start: 18px; }
+}
+
+.entry--invite { max-width: 560px; }
+.entry--invite .entry-layout { grid-template-columns: 1fr; gap: 24px; }
+.entry--invite .home-tagline { font-size: clamp(30px, 6vw, 44px); }
 
 /* Cards */
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--sh-sm);
-  margin-bottom: 10px;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: var(--sh-md);
+  margin-bottom: 12px;
 }
 
 .card-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-bottom: 16px;
+  color: var(--ink);
+  margin-bottom: 18px;
+  font: 500 25px/1.2 var(--serif);
 }
 
 .field-group { display: flex; flex-direction: column; gap: 13px; }
@@ -238,7 +288,7 @@ input, select { font: inherit; }
 
 .room {
   min-height: 100dvh;
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
   background: var(--field);
   display: flex;
@@ -253,7 +303,9 @@ input, select { font: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 11px 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
   box-shadow: var(--sh-sm);
@@ -269,9 +321,10 @@ input, select { font: inherit; }
 }
 
 .room-code {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   color: var(--ink);
 }
 
@@ -882,4 +935,39 @@ input, select { font: inherit; }
 
 .caption-audience-feed p:not(:last-child) {
   color: #c4cfca;
+}
+
+.live-display-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-display-links a,
+.live-display-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper-warm);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.live-display-links a:hover,
+.live-display-links button:hover { background: var(--field-warm); }
+
+.caption-columns h1,
+.caption-audience h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.caption-columns p,
+.caption-audience-feed p {
+  font-weight: 500;
 }
