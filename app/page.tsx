@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LANGS, LANG_CODES, type LangCode } from "@/lib/langs";
 import { UI } from "@/lib/ui";
+import { SavedVocabulary } from "./components/saved-vocabulary";
 
 function makeCode() {
   // No vowels, no 0/O/1/I — codes get read aloud over the phone.
@@ -143,6 +144,7 @@ function Home() {
           </button>
         </div>
       </div>
+      {!invitedCode && <SavedVocabulary key={lang} lang={lang} />}
     </main>
   );
 }

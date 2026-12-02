@@ -4,8 +4,10 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useParams, useSearchParams } from "next/navigation";
 import { LANGS, isLang, type LangCode } from "@/lib/langs";
 import { UI } from "@/lib/ui";
+import type { Term } from "@/lib/store";
+import { saveVocabulary, vocabularyKey } from "@/lib/vocabulary";
+import { ReviewCards } from "@/app/components/review-cards";
 
-type Term = { word: string; explanation: string; original?: string };
 type Prep = { title: string; terms: Term[] };
 
 type Msg = {
@@ -50,95 +52,6 @@ function sayEnglish(text: string) {
   window.speechSynthesis.speak(u);
 }
 
-/*
- * Flashcards built from the terms flagged during the call.
- *
- * Front: the term as the parent actually HEARD it (e.g. the English word) —
- * that is what she needs to recognise next time without a translation.
- * Back: the same word in her language, plus the plain explanation.
- * She then says whether she knew it. That self-check is the first, rough
- * measure of vocabulary recognition for the capstone.
- */
-function ReviewCards({ terms, t }: { terms: Term[]; t: (typeof UI)[LangCode] }) {
-  const [i, setI] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const [known, setKnown] = useState<Record<string, boolean>>({});
-
-  const done = i >= terms.length;
-  const card = terms[Math.min(i, terms.length - 1)];
-  const front = card.original || card.word;
-  const hasMeaning = card.word.toLowerCase() !== front.toLowerCase();
-  const score = Object.values(known).filter(Boolean).length;
-
-  const mark = (ok: boolean) => {
-    setKnown((k) => ({ ...k, [card.word]: ok }));
-    setFlipped(false);
-    setI((n) => n + 1);
-  };
-  const restart = () => {
-    setI(0);
-    setFlipped(false);
-    setKnown({});
-  };
-
-  return (
-    <section className="review" aria-label={t.reviewTitle}>
-      <div className="review-head">
-        <span>{t.reviewTitle}</span>
-        <span className="review-count">
-          {done ? terms.length : i + 1} / {terms.length}
-        </span>
-      </div>
-
-      {!done ? (
-        <>
-          <button
-            className={`flash${flipped ? " flash--back" : ""}`}
-            onClick={() => setFlipped((f) => !f)}
-          >
-            {!flipped ? (
-              <>
-                <span className="flash-term">{front}</span>
-                <span className="flash-hint">{t.tapReveal}</span>
-              </>
-            ) : (
-              <>
-                <span className="flash-small">{front}</span>
-                {hasMeaning && <span className="flash-meaning">{card.word}</span>}
-                <span className="flash-explain">{card.explanation}</span>
-              </>
-            )}
-          </button>
-
-          {flipped ? (
-            <div className="flash-actions">
-              <button className="flash-no" onClick={() => mark(false)}>
-                {t.notYet}
-              </button>
-              <button className="flash-yes" onClick={() => mark(true)}>
-                {t.knew}
-              </button>
-            </div>
-          ) : (
-            <p className="review-hint">{t.reviewHint}</p>
-          )}
-        </>
-      ) : (
-        <div className="review-done">
-          <div className="review-score">
-            {t.reviewScore
-              .replace("{n}", String(score))
-              .replace("{total}", String(terms.length))}
-          </div>
-          <button className="btn-again" onClick={restart}>
-            {t.reviewAgain}
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function Room() {
   const params = useParams<{ code: string }>();
   const search = useSearchParams();
@@ -155,6 +68,7 @@ function Room() {
   const [callState, setCallState] = useState<"idle" | "live" | "busy">("idle");
   const [error, setError] = useState("");
   const [recap, setRecap] = useState("");
+  const [saveStatus, setSaveStatus] = useState<"saved" | "error" | null>(null);
   const [ending, setEnding] = useState(false);
   const [copied, setCopied] = useState(false);
   const [inviteStatus, setInviteStatus] = useState<"copied" | "showLink" | null>(null);
@@ -175,7 +89,7 @@ function Room() {
     const out: Term[] = [];
     for (const m of messages) {
       for (const term of m.terms?.[lang] ?? []) {
-        const key = (term.original || term.word).trim().toLowerCase();
+        const key = vocabularyKey(term);
         if (!seen.has(key)) {
           seen.add(key);
           out.push(term);
@@ -558,7 +472,20 @@ function Room() {
         )}
 
         {recap && reviewTerms.length > 0 && (
-          <ReviewCards terms={reviewTerms} t={t} />
+          <div>
+            <ReviewCards terms={reviewTerms} t={t} />
+            <button type="button" className="btn-again" onClick={() => {
+              try {
+                saveVocabulary(lang, reviewTerms);
+                setSaveStatus("saved");
+              } catch {
+                setSaveStatus("error");
+              }
+            }}>
+              {t.saveVocabulary}
+            </button>
+            {saveStatus && <p role="status">{saveStatus === "saved" ? t.vocabularySaved : t.vocabularyError}</p>}
+          </div>
         )}
 
         <div ref={feedEnd} />
@@ -570,6 +497,7 @@ function Room() {
             className="btn-back"
             onClick={() => {
               setRecap("");
+              setSaveStatus(null);
               setCopied(false);
             }}
           >

@@ -35,6 +35,14 @@ type Strings = {
   notYet: string;
   reviewScore: string;
   reviewAgain: string;
+  saveVocabulary: string;
+  vocabularySaved: string;
+  vocabularyError: string;
+  savedVocabulary: string;
+  closeVocabulary: string;
+  emptyVocabulary: string;
+  clearVocabulary: string;
+  confirmClearVocabulary: string;
   backToCall: string;
   topicLabel: string;
   topicPlaceholder: string;
@@ -84,6 +92,14 @@ export const UI: Record<LangCode, Strings> = {
     notYet: "Not yet",
     reviewScore: "You knew {n} of {total}",
     reviewAgain: "Review again",
+    saveVocabulary: "Save words for later",
+    vocabularySaved: "Words saved in this browser.",
+    vocabularyError: "Could not access saved vocabulary in this browser.",
+    savedVocabulary: "Saved vocabulary",
+    closeVocabulary: "Hide saved vocabulary",
+    emptyVocabulary: "Save words from a call to review them here.",
+    clearVocabulary: "Clear saved words",
+    confirmClearVocabulary: "Clear the saved words for this language?",
     backToCall: "Back to the call",
     topicLabel: "What is the call about? (optional)",
     topicPlaceholder: "e.g. weekend plans, or type your own topic",
@@ -142,6 +158,14 @@ export const UI: Record<LangCode, Strings> = {
     notYet: "Ещё нет",
     reviewScore: "Вы знали {n} из {total}",
     reviewAgain: "Повторить",
+    saveVocabulary: "Сохранить слова на потом",
+    vocabularySaved: "Слова сохранены в этом браузере.",
+    vocabularyError: "Не удалось открыть хранилище слов в этом браузере.",
+    savedVocabulary: "Сохранённые слова",
+    closeVocabulary: "Скрыть сохранённые слова",
+    emptyVocabulary: "Сохраните слова из разговора, чтобы повторить их здесь.",
+    clearVocabulary: "Удалить сохранённые слова",
+    confirmClearVocabulary: "Удалить сохранённые слова для этого языка?",
     backToCall: "Вернуться к разговору",
     topicLabel: "О чём будет разговор? (по желанию)",
     topicPlaceholder: "Например, планы на выходные. Можно ввести свою тему",
@@ -200,6 +224,14 @@ export const UI: Record<LangCode, Strings> = {
     notYet: "Hali yo\u02bbq",
     reviewScore: "Siz {total} tadan {n} tasini bildingiz",
     reviewAgain: "Qayta ko\u02bbrib chiqish",
+    saveVocabulary: "Soʻzlarni keyin uchun saqlash",
+    vocabularySaved: "Soʻzlar shu brauzerda saqlandi.",
+    vocabularyError: "Bu brauzerda saqlangan soʻzlarga kirib boʻlmadi.",
+    savedVocabulary: "Saqlangan soʻzlar",
+    closeVocabulary: "Saqlangan soʻzlarni yashirish",
+    emptyVocabulary: "Suhbatdagi soʻzlarni shu yerda takrorlash uchun saqlang.",
+    clearVocabulary: "Saqlangan soʻzlarni oʻchirish",
+    confirmClearVocabulary: "Shu til uchun saqlangan soʻzlar oʻchirilsinmi?",
     backToCall: "Suhbatga qaytish",
     topicLabel: "Suhbat nima haqida? (ixtiyoriy)",
     topicPlaceholder: "Masalan, dam olish kunlari rejalari yoki oʻz mavzuingiz",
