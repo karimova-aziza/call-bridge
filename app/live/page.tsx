@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Wordmark } from "../components/wordmark";
 import { captionAudiencePath, captionContextCount } from "@/lib/captions";
 import { useEffect, useRef, useState } from "react";
@@ -199,6 +200,14 @@ export default function LiveCaptions() {
         <section className="home-hero">
           <h1 className="home-tagline">Live Captions</h1>
           <p className="home-sub">English audio → Uzbek and Russian captions</p>
+          <Image
+            className="home-illustration"
+            src="/live-captions-illustration.webp"
+            width={420}
+            height={164}
+            alt=""
+            unoptimized
+          />
         </section>
         <section className="card live-controls">
           {!session ? (
